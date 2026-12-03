@@ -1,0 +1,1 @@
+{"name":"cantina-04","version":"0.1.0","private":true,"type":"module","scripts":{"build":"vite build frontend --outDir ../dist --emptyOutDir","local":"npm run build && node scripts/iniciar-local.js"},"dependencies":{"express":"5.1.0","pg":"8.16.3","react":"19.1.1","react-dom":"19.1.1"},"devDependencies":{"embedded-postgres":"16.16.0-beta.19","vite":"7.1.12"}}
