@@ -25,7 +25,7 @@ function executarPgCtl(executavel, argumentos, pastaBanco) {
     });
   });
 }
-const servicos = ['cardapio', 'gateway'];
+const servicos = ['cardapio', 'pedidos', 'producao', 'gateway'];
 
 export async function prepararLocal({ pasta = '.dados-locais', porta = 8080, log = console.log } = {}) {
   const raiz = resolve(pasta);
@@ -33,11 +33,17 @@ export async function prepararLocal({ pasta = '.dados-locais', porta = 8080, log
   const arquivoSenhas = resolve(raiz, 'senhas.json');
   mkdirSync(raiz, { recursive: true });
   if (!existsSync(arquivoSenhas)) {
-    const nomes = ['postgres', ...['cardapio']];
+    const nomes = ['postgres', 'cardapio', 'pedidos', 'producao'];
     const senhas = Object.fromEntries(nomes.map(nome => [nome, randomBytes(24).toString('hex')]));
     writeFileSync(arquivoSenhas, JSON.stringify(senhas), { flag: 'wx', mode: 0o600 });
   }
   const senhas = JSON.parse(readFileSync(arquivoSenhas, 'utf8'));
+  // Instalações da primeira versão não tinham um banco separado para Pedidos.
+  if (!senhas.pedidos || !senhas.producao) {
+    senhas.pedidos ||= randomBytes(24).toString('hex');
+    senhas.producao ||= randomBytes(24).toString('hex');
+    writeFileSync(arquivoSenhas, JSON.stringify(senhas), { mode: 0o600 });
+  }
   const db = new EmbeddedPostgres({
     databaseDir: pastaBanco, user: 'postgres', password: senhas.postgres, port: porta + 4,
     postgresFlags: ['-c', 'listen_addresses=127.0.0.1', '-c', 'unix_socket_directories='],
@@ -47,7 +53,7 @@ export async function prepararLocal({ pasta = '.dados-locais', porta = 8080, log
     ? (await import('@embedded-postgres/windows-x64')).pg_ctl
     : null;
   const urlBanco = nome => `postgresql://${nome}:${senhas[nome]}@127.0.0.1:${porta + 4}/${nome}`;
-  const portas = { gateway: porta, cardapio: porta + 1 };
+  const portas = { gateway: porta, cardapio: porta + 1, pedidos: porta + 2, producao: porta + 3 };
   const url = nome => 'http://127.0.0.1:' + portas[nome];
   const processos = new Map();
   let bancoAtivo = false;
@@ -85,7 +91,7 @@ export async function prepararLocal({ pasta = '.dados-locais', porta = 8080, log
     const admin = new pg.Client({ connectionString: urlBanco('postgres') });
     await admin.connect();
     try {
-      for (const nome of ['cardapio']) {
+      for (const nome of ['cardapio', 'pedidos', 'producao']) {
         const papel = await admin.query('SELECT 1 FROM pg_roles WHERE rolname=$1', [nome]);
         if (!papel.rowCount) {
           // O papel vem da lista fixa e a senha é hexadecimal, gerada no primeiro uso.
@@ -100,9 +106,11 @@ export async function prepararLocal({ pasta = '.dados-locais', porta = 8080, log
         await dono.connect();
         try {
           const { rows: [estado] } = await dono.query('SELECT to_regclass($1) AS tabela', [
-            'produtos'
+            nome === 'cardapio' ? 'produtos' : nome === 'pedidos' ? 'pedidos' : 'producao_pedidos'
           ]);
           if (!estado.tabela) await dono.query('BEGIN;\n' + readFileSync(resolve('database', nome + '.sql'), 'utf8') + '\nCOMMIT;');
+          if (nome === 'cardapio') await dono.query(readFileSync(resolve('database', 'cardapio_reservas.sql'), 'utf8'));
+          if (nome === 'pedidos') await dono.query(readFileSync(resolve('database', 'pedidos_eventos.sql'), 'utf8'));
         } finally {
           await dono.end();
         }
@@ -118,7 +126,10 @@ export async function prepararLocal({ pasta = '.dados-locais', porta = 8080, log
     const filho = spawn(process.execPath, [arquivo], {
       env: {
         ...process.env, PORT: String(portas[nome]), BIND_HOST: '127.0.0.1', 
-        DATABASE_URL: nome === 'gateway' ? '' : urlBanco(nome), CARDAPIO_URL: url('cardapio')
+        DATABASE_URL: nome === 'gateway' ? '' : urlBanco(nome),
+        CARDAPIO_URL: url('cardapio'), PEDIDOS_URL: url('pedidos'),
+        PRODUCAO_URL: url('producao'),
+        AMQP_URL: process.env.AMQP_URL || 'amqp://cantina_local:cantina_local_123@127.0.0.1:5672'
       },
       stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true
     });
