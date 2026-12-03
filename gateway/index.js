@@ -23,7 +23,9 @@ async function encaminhar(req, res, base, caminho) {
 }
 
 for (const [recurso, base, rotas] of [
-  ['produtos', process.env.CARDAPIO_URL, [['get',''],['post',''],['put','/:id']]]
+  ['produtos', process.env.CARDAPIO_URL, [['get',''],['post',''],['put','/:id']]],
+  ['pedidos', process.env.PEDIDOS_URL, [['get',''],['post',''],['get','/:id'],['post','/:id/cancelar']]],
+  ['producao/pedidos', process.env.PRODUCAO_URL, [['get',''],['get','/:id'],['post','/:id/avancar']]]
 ]) {
   for (const [metodo, sufixo] of rotas) {
     app[metodo]('/api/' + recurso + sufixo, (req, res) => {
