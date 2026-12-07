@@ -1,0 +1,49 @@
+CANTINA 04 - DOCKER COMPOSE COMPLETO (AMBIENTE LOCAL)
+
+1. EXTRAIR o conteudo deste ZIP na raiz do seu repositorio:
+   C:\Users\milen\Downloads\Cantina-04-dev
+   Devem aparecer: compose.yml, Dockerfile, .dockerignore e infra\postgres\01-init.sql
+   Nao substituir README, scripts, codigo-fonte, compose.rabbitmq.yml ou .dados-locais.
+
+2. FECHAR as instancias Node iniciadas com npm run local e
+   node services/producao/index.js, usando Ctrl+C nos terminais correspondentes.
+   O PostgreSQL embutido da .dados-locais e independente e nao precisa ser apagado.
+
+3. No mesmo PowerShell em que 'docker --version' funciona:
+   cd C:\Users\milen\Downloads\Cantina-04-dev
+   docker compose -f compose.rabbitmq.yml down
+   docker compose config
+   docker compose up -d --build
+   docker compose ps
+
+   O 'down' acima NAO remove volumes. NUNCA usar 'down -v' se quiser
+   preservar os dados. A infraestrutura local anterior continua na
+   pasta .dados-locais (nao migrada automaticamente para o Docker).
+
+4. VERIFICAR:
+   curl.exe -i http://127.0.0.1:8080/health
+   docker compose logs --tail 70 postgres pedidos producao gateway
+   npm run test:pedidos
+   npm run test:mensageria
+
+5. TESTE DE REINICIO INDEPENDENTE:
+   docker compose stop producao
+   (criar pedido pela interface)
+   docker compose start producao
+   docker compose logs --tail 60 producao
+
+6. PARAR SEM PERDER VOLUMES:
+   docker compose down
+   PARA SUBIR NOVAMENTE:
+   docker compose up -d
+
+ATENCAO:
+- As senhas deste Compose sao exclusivamente demonstrativas.
+- Os dados em .dados-locais nao sao os mesmos dos volumes Docker.
+- A inicializacao SQL executa apenas no PRIMEIRO volume vazio.
+- A configuracao foi preparada a partir dos dados de arquivos fornecidos
+  no chat; deve ser validada contra os fontes locais nao compartilhados.
+- Se um servico falhar, envie o resultado de 'docker compose ps' e
+  'docker compose logs --tail 80 <servico>'.
+- Se 'docker' nao for reconhecido no PowerShell, execute:
+  $env:Path += ";$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin"

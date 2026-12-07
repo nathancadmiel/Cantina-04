@@ -26,7 +26,7 @@ try {
   if (!encerrando) {
     console.log('Preparando o banco da Cantina 04…');
     await ambiente.iniciarEsquemas();
-    console.log('Iniciando o Cardápio e o Gateway…');
+    console.log('Iniciando Cardápio, Pedidos, Produção e Gateway…');
   }
   await ambiente.subirServicos(() => !encerrando);
   if (!encerrando) {
