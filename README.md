@@ -2,7 +2,7 @@
 
 Projeto de Sistemas Distribuídos do curso de ADS do IFBA – Campus Eunápolis.
 
-**Equipe** · Caio Oliveira, Milena Brasil, Maria Eduarda e Natan Cadmiel, Kauã Araujo e Gustavo Santana.
+**Equipe** · Caio Oliveira, Milena Brasil, Maria Eduarda Melo,  Natan Cadmiel, Kauã Araujo e Gustavo Santana.
 
 A proposta é organizar pedidos da cantina para retirada no balcão. A equipe evolui o cardápio para permitir pedidos com controle de estoque em microsserviços independentes.
 
