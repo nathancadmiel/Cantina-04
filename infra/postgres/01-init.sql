@@ -10,6 +10,10 @@ CREATE DATABASE cardapio OWNER cardapio;
 CREATE DATABASE pedidos OWNER pedidos;
 CREATE DATABASE producao OWNER producao;
 
+REVOKE ALL ON DATABASE cardapio FROM PUBLIC;
+REVOKE ALL ON DATABASE pedidos FROM PUBLIC;
+REVOKE ALL ON DATABASE producao FROM PUBLIC;
+
 \connect cardapio cardapio
 \set ON_ERROR_STOP on
 \i /schemas/cardapio.sql

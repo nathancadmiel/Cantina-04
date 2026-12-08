@@ -106,7 +106,7 @@ services:
     <<: *node-base
     command: [node, gateway/index.js]
     ports:
-      - '127.0.0.1:8080:8080'
+      - '127.0.0.1:${CANTINA_PORTA:-8080}:8080'
     environment:
       NODE_ENV: production
       PORT: '8080'

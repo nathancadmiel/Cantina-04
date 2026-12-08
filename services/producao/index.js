@@ -126,5 +126,16 @@ async function consumir() {
   }
 }
 
+if (process.env.EVENTO_LOCAL_TOKEN) {
+  app.post('/interno/eventos', async (req, res) => {
+    if (req.get('Authorization') !== 'Bearer ' + process.env.EVENTO_LOCAL_TOKEN) {
+      throw new Erro(401, 'Entrega de evento não autorizada.');
+    }
+    await processarEvento(req.body);
+    res.json({ recebido: true });
+  });
+} else {
+  void consumir();
+}
+
 iniciar(app);
-void consumir();

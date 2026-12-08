@@ -1,6 +1,6 @@
 # Roteiro de evolução — Cantina 04
 
-**Situação verificada em 03/12/2026:** integração entre serviços, mensageria, testes de concorrência, recuperação de falhas e execução integral com Docker Compose demonstradas. A revisão visual do frontend e a organização das evidências para a apresentação ainda podem ser aprimoradas.
+**Situação verificada em 03/12/2026:** integração entre serviços, mensageria, testes de concorrência, recuperação de falhas e execução integral com Docker Compose demonstradas. A interface agora permite concluir a compra e acompanhar a retirada. A revisão atual inclui roteiro automatizado e evidências locais.
 
 ## Etapas realizadas
 

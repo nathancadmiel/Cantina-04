@@ -1,5 +1,5 @@
 import amqp from 'amqplib';
-import { log } from '../../shared/http.js';
+import { chamar, log } from '../../shared/http.js';
 
 export const FILA_EVENTOS = 'cantina.pedidos.eventos.v1';
 const AMQP_URL = process.env.AMQP_URL || 'amqp://cantina_local:cantina_local_123@127.0.0.1:5672';
@@ -33,7 +33,8 @@ export function iniciarPublicador(pool) {
   async function enviar() {
     let cliente;
     try {
-      const ativo = await obterCanal();
+      const token = process.env.EVENTO_LOCAL_TOKEN;
+      const ativo = token ? null : await obterCanal();
       cliente = await pool.connect();
       await cliente.query('BEGIN');
       const { rows } = await cliente.query(
@@ -42,14 +43,15 @@ export function iniciarPublicador(pool) {
          LIMIT 10 FOR UPDATE SKIP LOCKED`
       );
       for (const evento of rows) {
-        ativo.sendToQueue(FILA_EVENTOS, Buffer.from(JSON.stringify({
-          id: evento.id, tipo: evento.tipo, pedidoId: evento.pedido_id,
-          payload: evento.payload
-        })), {
-          persistent: true, contentType: 'application/json', messageId: evento.id,
-        });
-        // A publicação só é marcada no banco após a confirmação do broker.
-        await ativo.waitForConfirms();
+        const mensagem = { id: evento.id, tipo: evento.tipo, pedidoId: evento.pedido_id, payload: evento.payload };
+        if (token) {
+          await chamar(process.env.PRODUCAO_URL, '/interno/eventos', 'POST', mensagem, {Authorization: 'Bearer ' + token});
+        } else {
+          ativo.sendToQueue(FILA_EVENTOS, Buffer.from(JSON.stringify(mensagem)), {
+            persistent: true, contentType: 'application/json', messageId: evento.id
+          });
+          await ativo.waitForConfirms();
+        }
         await cliente.query('UPDATE outbox_pedidos SET entregue_em=now() WHERE id=$1', [evento.id]);
       }
       await cliente.query('COMMIT');

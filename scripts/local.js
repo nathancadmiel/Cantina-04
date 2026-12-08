@@ -56,6 +56,7 @@ export async function prepararLocal({ pasta = '.dados-locais', porta = 8080, log
   const portas = { gateway: porta, cardapio: porta + 1, pedidos: porta + 2, producao: porta + 3 };
   const url = nome => 'http://127.0.0.1:' + portas[nome];
   const processos = new Map();
+  const tokenEventos = process.env.AMQP_URL ? '' : randomBytes(24).toString('hex');
   let bancoAtivo = false;
   let inicializacaoBanco = null;
 
@@ -129,6 +130,7 @@ export async function prepararLocal({ pasta = '.dados-locais', porta = 8080, log
         DATABASE_URL: nome === 'gateway' ? '' : urlBanco(nome),
         CARDAPIO_URL: url('cardapio'), PEDIDOS_URL: url('pedidos'),
         PRODUCAO_URL: url('producao'),
+        EVENTO_LOCAL_TOKEN: tokenEventos,
         AMQP_URL: process.env.AMQP_URL || 'amqp://cantina_local:cantina_local_123@127.0.0.1:5672'
       },
       stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true

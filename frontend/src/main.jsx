@@ -1,9 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, categorias, reais } from './api.js';
+import { Compra, Acompanhamento, Producao } from './pedidos.jsx';
 import './style.css';
 
 function App() {
+  const [pedido, setPedido] = useState(() => localStorage.getItem('cantina-ultimo-pedido') || '');
+  const [carrinho, setCarrinho] = useState({});
+  const [enviando, setEnviando] = useState(false);
+  const itens = Object.values(carrinho);
+  function quantidade(produto, valor) {
+    setCarrinho(atual => {
+      const novo = { ...atual };
+      if (valor > 0) novo[produto.id] = { produto, quantidade: Math.min(valor, 99) };
+      else delete novo[produto.id];
+      return novo;
+    });
+  }
+  function confirmar(id) {
+    localStorage.setItem('cantina-ultimo-pedido', id);
+    setPedido(id);
+    setCarrinho({});
+    void carregar();
+  }
   const [produtos, setProdutos] = useState(null);
   const [erro, setErro] = useState('');
   const [busca, setBusca] = useState('');
@@ -27,7 +46,7 @@ function App() {
     <header className="cabecalho">
       <div className="barra largura">
         <a className="marca" href="#inicio"><span className="selo">04</span> Cantina</a>
-        <nav aria-label="Menu principal"><a href="#cardapio">Cardápio</a></nav>
+        <nav aria-label="Menu principal"><a href="#cardapio">Cardápio</a> <a href="#carrinho">Carrinho ({itens.length})</a> <a href="#acompanhar">Acompanhar</a> <a href="#producao">Produção</a></nav>
       </div>
     </header>
     <main id="inicio" className="largura">
@@ -60,11 +79,17 @@ function App() {
               <div className="produto-acao">
                 <strong>{reais(p.preco)}</strong>
                 <span>{p.estoque ? p.estoque + ' disponíveis' : 'Esgotado'}</span>
+                <button type="button" disabled={enviando || (carrinho[p.id]?.quantidade || 0) >= Math.min(p.estoque, 99)}
+                  onClick={() => quantidade(p, (carrinho[p.id]?.quantidade || 0) + 1)}
+                  aria-label={'Adicionar ' + p.nome}>Adicionar</button>
               </div>
             </div>
           </article>)}
         </div>
       </section>
+      <Compra itens={itens} quantidade={quantidade} confirmar={confirmar} enviando={enviando} setEnviando={setEnviando}/>
+      <Acompanhamento id={pedido} setId={setPedido}/>
+      <Producao/>
     </main>
     <footer><div className="largura">Cantina 04 · Sistemas Distribuídos · IFBA Eunápolis</div></footer>
   </>;

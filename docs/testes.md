@@ -2,7 +2,7 @@
 
 **Data de execução:** 03/12/2026. **Ambientes:** modo local Node.js + PostgreSQL embutido + RabbitMQ Docker e, posteriormente, Docker Compose completo com seis contêineres.
 
-Este documento registra resultados observados nos terminais e consultas HTTP durante o desenvolvimento. Guarde capturas de tela e saídas completas dos comandos junto à entrega, se o professor exigir evidência visual.
+Este documento registra resultados observados nos terminais e consultas HTTP durante o desenvolvimento. O enunciado pede evidências dos testes e demonstração ao vivo. As anotações a seguir são da versão anterior.
 
 ## Cenários exigidos
 
@@ -84,22 +84,20 @@ curl.exe -i http://127.0.0.1:8080/api/producao/pedidos/a27096d1-6829-4220-849a-b
 
 Em seguida, `docker compose restart producao` reiniciou apenas o microsserviço Produção. Os logs mostraram `servidor_iniciado` na porta 8083 e `consumidor_conectado`; uma nova consulta ao mesmo pedido retornou **HTTP 200**.
 
-## Procedimento de demonstração em outra máquina
+## Executar os seis cenários na apresentação
 
-1. Iniciar Docker Desktop e, na raiz do projeto, executar `docker compose up -d --build`.
-2. Conferir `docker compose ps` (seis serviços saudáveis) e `curl.exe -i http://127.0.0.1:8080/health` (HTTP 200).
-3. Executar `npm run test:pedidos` e `npm run test:mensageria` em terminal separado, com Node.js instalado.
-4. Criar um pedido pelo frontend e anotar seu ID. Consultá-lo na Produção.
-5. Executar `docker compose restart producao`, confirmar que os demais serviços continuam disponíveis e consultar o mesmo ID.
-6. Executar `docker compose down` e `docker compose up -d`, então repetir a consulta ao mesmo ID para demonstrar persistência.
+Na raiz do projeto, suba o Compose com `docker compose up -d --build --wait`. Mostre `docker compose ps` e a interface. Em outro terminal execute:
 
-**Cuidados:** executar apenas em ambiente de desenvolvimento; os testes automatizados criam registros e produtos fictícios. Não utilizar `docker compose down -v` durante o teste de persistência. As credenciais incluídas no Compose são demonstrativas e não devem ser utilizadas em produção.
+```bash
+npm run test:demonstracao:compose
+```
 
-## Pontos a reunir para a entrega
+O script interrompe Produção, confirma um pedido, religa o consumidor e espera a ficha. Depois faz a disputa pela última unidade, reinicia só Cardápio verificando os horários de início dos demais, e reinicia os contêineres para consultar os mesmos registros. Guarde a saída e os logs de `docker compose logs --tail 100 cardapio pedidos producao`. Demonstre também uma compra no navegador e avance a ficha até retirada.
 
-- Captura de `docker compose ps` com seis contêineres `healthy`.
-- Saída completa de `npm run test:pedidos`.
-- Saída completa de `npm run test:mensageria`.
-- Logs de interrupção/recuperação do RabbitMQ e da Produção.
-- Capturas da interface e consultas HTTP ao pedido persistido.
-- Resumo dos mecanismos de estoque condicional, outbox e deduplicação por evento.
+## Evidências da revisão atual
+
+- [Saída dos seis cenários locais](evidencias/demonstracao-local.txt). A execução usou quatro processos Node.js e PostgreSQL local. A entrega de eventos foi feita por HTTP em segundo plano a partir da outbox, e o cenário 6 reiniciou os processos e o PostgreSQL.
+- Para reproduzir esse ensaio em outro computador, use `npm ci` e `npm run test:demonstracao:local`. O teste usa um banco temporário em uma porta separada.
+- As seções anteriores registram as evidências informadas pela equipe na versão de 03/12. Repita a demonstração do Compose e anexe a saída da sua execução para a entrega atual.
+
+- [Teste de navegação no Chromium](evidencias/fluxo-navegador.txt) e [captura do pedido pronto para retirada](evidencias/acompanhar-pedido.png).

@@ -50,10 +50,13 @@ docker compose up -d
 
 ## Alternativa: execução local Node.js + RabbitMQ Docker
 
+Defina `AMQP_URL=amqp://cantina_local:cantina_local_123@127.0.0.1:5672` no ambiente antes de iniciar. Sem essa variável, o modo local despacha a outbox por HTTP interno.
+
 Esta alternativa usa PostgreSQL embutido em `.dados-locais`, e **não** os bancos do Compose completo:
 
 ```powershell
 docker compose -f compose.rabbitmq.yml up -d
+$env:AMQP_URL = "amqp://cantina_local:cantina_local_123@127.0.0.1:5672"
 npm run local
 ```
 

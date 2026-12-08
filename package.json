@@ -8,7 +8,9 @@
     "local": "npm run build && node scripts/iniciar-local.js",
     "test:pedidos": "node tests/pedidos-integracao.js",
     "test:mensageria": "node tests/mensageria-integracao.js",
-    "producao:local": "node scripts/iniciar-producao.js"
+    "producao:local": "node scripts/iniciar-producao.js",
+    "test:demonstracao:local": "node tests/demonstracao-local.js",
+    "test:demonstracao:compose": "node tests/demonstracao-compose.js"
   },
   "dependencies": {
     "amqplib": "^0.10.9",
@@ -19,6 +21,6 @@
   },
   "devDependencies": {
     "embedded-postgres": "16.16.0-beta.19",
-    "vite": "7.1.12"
+    "vite": "7.3.8"
   }
 }
