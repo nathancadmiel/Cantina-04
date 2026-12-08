@@ -1,0 +1,12 @@
+.git
+.gitignore
+node_modules
+dist
+.dados-locais
+*.log
+.env
+.env.*
+.vscode
+.idea
+coverage
+*.zip

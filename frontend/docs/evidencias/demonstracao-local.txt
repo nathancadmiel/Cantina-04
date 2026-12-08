@@ -1,0 +1,12 @@
+
+> cantina-04@0.1.0 test:demonstracao:local
+> node tests/demonstracao-local.js
+
+Demonstração local | Node.js v24.22.3 | linux
+1 Integração: HTTP 201, preço do Cardápio e uma única reserva após reenvio. 7392c0f7-db69-40b0-958a-d5bc216ad1cb
+2 Falha isolada: compra confirmada com Produção indisponível. 0245685c-e77f-422a-b756-ab5e56dc5573
+3 Recuperação: ficha pendente recebida após o retorno da Produção. 0245685c-e77f-422a-b756-ab5e56dc5573
+4 Concorrência: HTTP 201 e HTTP 409, estoque final 0.
+5 Independência: os demais serviços mantiveram as mesmas execuções.
+6 Persistência: produto, pedido e ficha após o reinício.
+Extra: ficha avançou de recebida até retirada.

@@ -1,0 +1,1 @@
+Chromium: pesquisa sem acentos, adição ao carrinho, confirmação, ficha, preparo, pronto, retirada e consulta após recarregar a página: OK.

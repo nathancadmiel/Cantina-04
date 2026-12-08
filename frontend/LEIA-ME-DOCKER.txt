@@ -1,0 +1,6 @@
+Cantina 04
+
+Veja README.md, na seção Executar com Docker Compose.
+Use docker compose up -d --build --wait na raiz.
+Em outro terminal, use npm run test:demonstracao:compose.
+O roteiro e as evidências ficam em docs/testes.md.
